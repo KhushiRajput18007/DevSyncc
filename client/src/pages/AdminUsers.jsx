@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
-import { User, Shield, UserX, UserCheck, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { UserX, UserCheck, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 const AdminUsers = () => {
@@ -9,22 +9,22 @@ const AdminUsers = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get(`/admin/users?page=${page}`);
       setUsers(data.users);
       setTotalPages(data.pages);
-    } catch (error) {
+    } catch {
       toast.error("Failed to load users");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page]);
 
   useEffect(() => {
     fetchUsers();
-  }, [page]);
+  }, [fetchUsers]);
 
   const toggleBlock = async (id, status) => {
     try {
@@ -36,7 +36,7 @@ const AdminUsers = () => {
         toast.success("User unblocked");
       }
       fetchUsers();
-    } catch (error) {
+    } catch {
       toast.error("Action failed");
     }
   };

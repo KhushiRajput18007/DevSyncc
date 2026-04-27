@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
-import { MessageSquare, Eye, Clock, User as UserIcon, Trash2, ShieldAlert } from 'lucide-react';
+import { Eye, Clock, User as UserIcon, Trash2 } from 'lucide-react';
 import ReplySection from '../components/ReplySection';
 import { toast } from 'react-hot-toast';
 
@@ -15,21 +15,21 @@ const PostDetail = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  const fetchPost = async () => {
+  const fetchPost = useCallback(async () => {
     try {
       const { data } = await api.get(`/posts/${id}`);
       setPost(data);
-    } catch (error) {
+    } catch {
       toast.error("Post not found");
       navigate('/');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, navigate]);
 
   useEffect(() => {
     fetchPost();
-  }, [id]);
+  }, [fetchPost]);
 
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
@@ -37,7 +37,7 @@ const PostDetail = () => {
       await api.delete(`/posts/${id}`);
       toast.success("Post deleted");
       navigate('/');
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete post");
     }
   };
