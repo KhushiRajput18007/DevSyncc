@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { Link } from 'react-router-dom';
-import { MessageSquare, Eye, Clock, Tag, ChevronRight, LayoutGrid, List } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 const Home = () => {
@@ -11,22 +11,22 @@ const Home = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [sortBy, setSortBy] = useState('createdAt');
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get(`/posts?page=${page}&sortBy=${sortBy}`);
       setPosts(data.posts);
       setTotalPages(data.pages);
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch posts");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, sortBy]);
 
   useEffect(() => {
     fetchPosts();
-  }, [page, sortBy]);
+  }, [fetchPosts]);
 
   return (
     <div className="max-w-5xl mx-auto">
