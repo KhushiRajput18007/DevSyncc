@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { Flag, Trash2, CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -7,21 +7,21 @@ const AdminSpam = () => {
   const [flagged, setFlagged] = useState({ flaggedPosts: [], flaggedReplies: [] });
   const [loading, setLoading] = useState(true);
 
-  const fetchFlagged = async () => {
+  const fetchFlagged = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get('/admin/flagged');
       setFlagged(data);
-    } catch (error) {
+    } catch {
       toast.error("Failed to load flagged content");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchFlagged();
-  }, []);
+  }, [fetchFlagged]);
 
   const deleteContent = async (id) => {
     if (!window.confirm("Delete this content?")) return;
@@ -29,7 +29,7 @@ const AdminSpam = () => {
       await api.delete(`/admin/content/${id}`); // Need to define this route/controller
       toast.success("Content deleted");
       fetchFlagged();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete content");
     }
   };

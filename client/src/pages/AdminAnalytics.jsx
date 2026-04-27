@@ -1,4 +1,4 @@
-import { BarChart, TrendingUp, Users, Flag, Clock } from 'lucide-react';
+import { BarChart, TrendingUp, Flag } from 'lucide-react';
 
 const AdminAnalytics = () => {
   return (

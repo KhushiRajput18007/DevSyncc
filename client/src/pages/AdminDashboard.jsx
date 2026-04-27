@@ -1,25 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
-import { Users, FileText, MessageCircle, AlertTriangle, UserX, Activity, LayoutDashboard, Flag } from 'lucide-react';
+import { Users, FileText, MessageCircle, UserX, Activity, LayoutDashboard, Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const { data } = await api.get('/admin/stats');
-        setStats(data);
-      } catch (error) {
-        console.error("Failed to fetch stats");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
+  const fetchStats = useCallback(async () => {
+    try {
+      const { data } = await api.get('/admin/stats');
+      setStats(data);
+    } catch {
+      console.error("Failed to fetch stats");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   if (loading) return <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12">{[1,2,3,4,5,6].map(i => <div key={i} className="h-32 bg-slate-200 animate-pulse rounded-2xl" />)}</div>;
 
