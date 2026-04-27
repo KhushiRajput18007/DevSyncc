@@ -9,14 +9,14 @@ const createPost = async (req, res) => {
 
   try {
     // AI Moderation
-    const moderation = await moderateContent(`${title} ${description} ${tags.join(' ')}`);
+    const moderation = await moderateContent(`${title} ${description} ${(tags || []).join(' ')}`);
     
     const post = new Post({
       user_id: req.user._id,
       title,
       description,
-      tags,
-      images,
+      tags: tags || [],
+      images: images || [],
       is_flagged: moderation.is_abusive,
       flag_reason: moderation.reason,
       ai_confidence: moderation.confidence
@@ -49,6 +49,7 @@ const createPost = async (req, res) => {
 
     res.status(201).json(post);
   } catch (error) {
+    console.error("Create Post Error:", error);
     res.status(500).json({ message: error.message });
   }
 };
