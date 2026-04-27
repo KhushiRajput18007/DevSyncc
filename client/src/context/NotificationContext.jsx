@@ -1,4 +1,4 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { useAuth } from './AuthContext';
 
@@ -9,16 +9,16 @@ export const NotificationProvider = ({ children }) => {
   const [unreadCount, setUnreadCount] = useState(0);
   const { user } = useAuth();
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     if (!user) return;
     try {
       const { data } = await api.get('/notifications');
       setNotifications(data);
       setUnreadCount(data.filter(n => !n.is_read).length);
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch notifications");
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -26,14 +26,14 @@ export const NotificationProvider = ({ children }) => {
       const interval = setInterval(fetchNotifications, 30000); // Poll every 30s
       return () => clearInterval(interval);
     }
-  }, [user]);
+  }, [user, fetchNotifications]);
 
   const markRead = async (id) => {
     try {
       await api.patch(`/notifications/${id}/read`);
       setNotifications(prev => prev.map(n => n._id === id ? { ...n, is_read: true } : n));
       setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch (error) {
+    } catch {
       console.error("Failed to mark as read");
     }
   };

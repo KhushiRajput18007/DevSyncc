@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -7,22 +8,23 @@ import { formatDistanceToNow } from 'date-fns';
 
 const ReplySection = ({ postId }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [replies, setReplies] = useState([]);
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const fetchReplies = async () => {
+  const fetchReplies = useCallback(async () => {
     try {
       const { data } = await api.get(`/posts/${postId}/replies`);
       setReplies(data);
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch replies");
     }
-  };
+  }, [postId]);
 
   useEffect(() => {
     fetchReplies();
-  }, [postId]);
+  }, [fetchReplies]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
