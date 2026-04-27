@@ -82,19 +82,23 @@ const Navbar = () => {
               </div>
 
               {user.role === 'admin' && (
-                <Link to="/admin" className="p-2 hover:bg-slate-100 rounded-full transition-colors" title="Admin Panel">
-                  <Shield className="w-6 h-6 text-primary-600" />
+                <Link to="/admin" className="flex items-center gap-2 px-3 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-100 transition-all font-bold text-sm" title="Admin Panel">
+                  <Shield className="w-5 h-5" />
+                  <span>Admin Panel</span>
                 </Link>
               )}
 
-              <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
-                <Link to="/profile" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-                  <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center overflow-hidden">
+              <div className="flex items-center gap-3 pl-2 border-l border-slate-200">
+                <Link to="/profile" className="flex items-center gap-3 hover:bg-slate-50 p-1 pr-3 rounded-full transition-all">
+                  <div className="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
                     {user.profile_picture ? <img src={user.profile_picture} alt="" /> : <User className="w-5 h-5 text-slate-500" />}
                   </div>
-                  <span className="text-sm font-medium hidden lg:inline">{user.username}</span>
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs text-slate-400 font-bold uppercase tracking-tighter">Account</span>
+                    <span className="text-sm font-black text-slate-900 -mt-1">{user.username}</span>
+                  </div>
                 </Link>
-                <button onClick={handleLogout} className="p-2 hover:bg-red-50 text-red-500 rounded-full transition-colors">
+                <button onClick={handleLogout} className="p-2 hover:bg-red-50 text-red-500 rounded-xl transition-colors" title="Logout">
                   <LogOut className="w-5 h-5" />
                 </button>
               </div>
